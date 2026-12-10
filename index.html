@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SE Exit Exam Practice · 2,000 questions</title>
+<meta name="description" content="Practice test for the Ethiopian BSc Software Engineering exit exam. 2,000 questions, 50 per test, weighted by the Ministry of Education test blueprint." />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="mark">SE</span>
+      <div class="brand-text">
+        <strong>Software Engineering Exit Exam</strong>
+        <span>Ethiopia · BSc blueprint · practice tests</span>
+      </div>
+    </div>
+    <button id="resetBtn" class="btn btn-ghost btn-sm" type="button">Reset progress</button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="screen">
+    <div class="hero">
+      <p class="eyebrow">Practice test</p>
+      <h1>50 questions, fresh every retake</h1>
+      <p class="lede">
+        Every test has 50 multiple choice questions with 4 choices and a 90 minute timer.
+        The mix follows the Ministry of Education test blueprint for BSc Software Engineering,
+        so each test is fair. Questions and choices are shuffled. A question you already
+        answered does not come back until you have seen the whole bank. When time runs out,
+        the test submits on its own.
+      </p>
+
+      <div class="stats" id="homeStats"></div>
+
+      <div class="hero-actions">
+        <button id="startBtn" class="btn btn-primary" type="button">Start a new test</button>
+        <button id="continueBtn" class="btn btn-secondary" type="button" hidden>Continue test</button>
+      </div>
+      <p class="hint" id="poolHint"></p>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Blueprint weights</h2>
+          <span class="tag">Table 2</span>
+        </div>
+        <p class="panel-note">Share of each course in the 50 questions of one test.</p>
+        <table class="weight-table" id="weightTable"></table>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Your tests</h2>
+          <span class="tag" id="testCountTag">0 taken</span>
+        </div>
+        <p class="panel-note">Scores are saved in this browser only.</p>
+        <div id="historyWrap">
+          <p class="empty" id="historyEmpty">No test yet. Your score will appear here.</p>
+          <table class="history-table" id="historyTable" hidden></table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="screen-exam" class="screen" hidden>
+    <div class="exam-bar">
+      <div class="exam-bar-top">
+        <div>
+          <h2 class="exam-title" id="examTitle">Practice test</h2>
+          <p class="exam-sub"><span class="sub-q">Question </span><span id="examProgressText">1 of 50</span><span class="sub-a"> · <span id="examAnswered">0 answered</span></span></p>
+        </div>
+        <div class="exam-bar-actions">
+          <span class="timer" id="timerText" role="timer" aria-label="Time left">1:30:00</span>
+          <button id="paletteBtn" class="btn btn-secondary btn-sm only-mobile" type="button">Questions</button>
+          <button id="exitBtn" class="btn btn-ghost btn-sm" type="button">Exit</button>
+        </div>
+      </div>
+      <div class="progress"><span id="progressFill"></span></div>
+    </div>
+
+    <div class="exam-layout">
+      <div class="question-card">
+        <div class="q-head">
+          <span class="chip" id="qTopic">Topic</span>
+          <div class="q-head-right">
+            <button id="flagBtn" class="flag-btn" type="button" aria-pressed="false">Flag</button>
+            <span class="q-num" id="qNum">1</span>
+          </div>
+        </div>
+        <p class="q-text" id="qText"></p>
+        <ul class="options" id="options"></ul>
+
+        <div class="q-nav">
+          <button id="prevBtn" class="btn btn-secondary" type="button">Previous</button>
+          <button id="nextBtn" class="btn btn-primary" type="button">Next</button>
+          <button id="submitBtn" class="btn btn-accent" type="button" hidden>Submit test</button>
+        </div>
+      </div>
+
+      <aside class="palette-card">
+        <div class="panel-head">
+          <h3>Questions</h3>
+        </div>
+        <div class="palette" id="palette"></div>
+        <p class="legend"><span class="dot dot-done"></span> answered <span class="dot dot-todo"></span> not answered <span class="dot dot-flag"></span> flagged</p>
+        <button id="submitBtn2" class="btn btn-accent btn-block" type="button">Submit test</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="screen" hidden>
+    <div class="result-hero">
+      <div class="score-ring" id="scoreRing">
+        <div class="score-ring-inner">
+          <strong id="scorePct">0%</strong>
+          <span id="scoreRaw">0 / 50</span>
+        </div>
+      </div>
+      <div class="result-copy">
+        <p class="eyebrow" id="resultEyebrow">Test result</p>
+        <h1 id="resultVerdict">Result</h1>
+        <p class="lede" id="resultNote"></p>
+        <div class="hero-actions">
+          <button id="againBtn" class="btn btn-primary" type="button">Take another test</button>
+          <button id="homeBtn" class="btn btn-secondary" type="button">Back to home</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h2>By course</h2><span class="tag">blueprint shares</span></div>
+      <div id="resultBreakdown" class="breakdown"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Review answers</h2><span class="tag" id="reviewTag"></span></div>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>
+      Question bank: 2,000 items. The questions come from a course-by-course exit exam
+      multiple choice bank with answer keys, plus questions written for the blueprint
+      courses that the bank did not cover. Course weights follow the Ministry of Education
+      <em>Revised Blueprint, Software Engineering</em> (Table 2).
+    </p>
+    <p class="fine">Progress is stored in this browser with localStorage. No account and no server.</p>
+  </div>
+</footer>
+
+<script src="js/questions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
