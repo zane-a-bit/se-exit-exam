@@ -91,6 +91,15 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore quota */ }
   }
 
+  /* Tests saved before the review feature kept only the score. The newest one
+     still has its answers in state.last, so keep them for a later review. */
+  (function migrate() {
+    var last = state.last;
+    var newest = state.tests[state.tests.length - 1];
+    if (!last || !last.ids || !newest || newest.n !== last.n) return;
+    Object.keys(last).forEach(function (k) { if (newest[k] == null) newest[k] = last[k]; });
+  })();
+
   /* ---------- blueprint allocation ---------- */
   /* Largest remainder method: keep the 50 items of one test as close as
      possible to the blueprint shares, and always give the exact total. */
@@ -256,6 +265,8 @@
     if (!state.tests.length) {
       hEmpty.hidden = false;
       hTable.hidden = true;
+      $('historyHint').hidden = true;
+      $('historyOld').hidden = true;
     } else {
       hEmpty.hidden = true;
       hTable.hidden = false;
@@ -263,16 +274,29 @@
       hh.appendChild(el('th', null, 'Test'));
       hh.appendChild(el('th', null, 'Date'));
       hh.appendChild(el('th', 'num', 'Score'));
-      hh.appendChild(el('th', 'num', '%'));
+      hh.appendChild(el('th', 'num hide-sm', '%'));
       hTable.appendChild(hh);
       state.tests.slice().reverse().forEach(function (t) {
         var tr = el('tr');
-        tr.appendChild(el('td', null, '#' + t.n));
+        var cell = el('td');
+        /* A saved test with its answers can be opened again. */
+        if (t.ids && t.ids.length) {
+          var open = el('button', 'link-btn', '#' + t.n);
+          open.type = 'button';
+          open.title = 'Open test ' + t.n;
+          open.addEventListener('click', function () { renderResult(t, true); });
+          cell.appendChild(open);
+        } else {
+          cell.appendChild(document.createTextNode('#' + t.n));
+        }
+        tr.appendChild(cell);
         tr.appendChild(el('td', null, fmtDate(t.at)));
         tr.appendChild(el('td', 'num score', t.correct + ' / ' + t.total));
-        tr.appendChild(el('td', 'num', Math.round(t.correct / t.total * 100) + '%'));
+        tr.appendChild(el('td', 'num hide-sm', Math.round(t.correct / t.total * 100) + '%'));
         hTable.appendChild(tr);
       });
+      $('historyHint').hidden = !state.tests.some(function (t) { return t.ids && t.ids.length; });
+      $('historyOld').hidden = !state.tests.some(function (t) { return !t.ids || !t.ids.length; });
     }
     show('home');
   }
@@ -420,7 +444,7 @@
       timedOut: force === true,
       seconds: Math.round((Date.now() - t.startedAt) / 1000)
     };
-    state.tests.push({ n: rec.n, at: rec.at, correct: rec.correct, total: rec.total, perCourse: perCourse });
+    state.tests.push(rec);   /* the whole record, so the answers can be reviewed later */
     state.last = rec;
     state.active = null;
     save();
@@ -428,14 +452,15 @@
   }
 
   /* ---------- result ---------- */
-  function renderResult(rec) {
+  /* past = true when an older test is opened from the home page. */
+  function renderResult(rec, past) {
     var pct = Math.round(rec.correct / rec.total * 100);
     $('scorePct').textContent = pct + '%';
     $('scoreRaw').textContent = rec.correct + ' / ' + rec.total;
     $('scoreRing').style.background =
       'conic-gradient(var(--teal) 0deg ' + (pct * 3.6) + 'deg, var(--bg) ' + (pct * 3.6) + 'deg 360deg)';
 
-    $('resultEyebrow').textContent = 'Practice test ' + rec.n + ' · ' + fmtDate(rec.at);
+    $('resultEyebrow').textContent = (past ? 'Review · ' : '') + 'Practice test ' + rec.n + ' · ' + fmtDate(rec.at);
     $('resultVerdict').textContent = pct >= 50 ? 'At or above the 50% pass mark' : 'Below the 50% pass mark';
     var note = pct >= 50
       ? 'Good. The next test uses questions you have not seen yet, with the same blueprint mix.'
@@ -448,7 +473,7 @@
     var bd = $('resultBreakdown');
     bd.innerHTML = '';
     COURSES.forEach(function (c) {
-      var row = rec.perCourse[c.id];
+      var row = rec.perCourse && rec.perCourse[c.id];
       if (!row || !row.total) return;
       var pctC = Math.round(row.right / row.total * 100);
       var wrap = el('div', 'bd-row');
@@ -469,9 +494,14 @@
     rec.ids.forEach(function (id, i) {
       var q = byId[id];
       if (!q) return;
-      var pick = rec.picked[id];
+      var pick = rec.picked ? rec.picked[id] : null;
       var right = pick === q.a;
       var box = el('div', 'rev ' + (right ? 'right' : 'wrong'));
+      /* The course stays on the question, so it still shows the course it came from. */
+      var tag = el('div', 'rev-head');
+      tag.appendChild(el('span', 'chip', COURSE[q.c] ? COURSE[q.c].name : q.c));
+      if (rec.flagged && rec.flagged[id]) tag.appendChild(el('span', 'rev-flag', 'Flagged'));
+      box.appendChild(tag);
       var head = el('p', 'rev-q', (i + 1) + '. ' + q.q);
       box.appendChild(head);
       var yours = el('p', 'rev-line');
@@ -524,7 +554,11 @@
 
   setInterval(tick, 1000);
 
-  $('againBtn').addEventListener('click', function () { buildTest(); renderExam(); });
+  $('againBtn').addEventListener('click', function () {
+    if (state.active && !window.confirm('A test is in progress. Start a new one and drop the old one?')) return;
+    buildTest();
+    renderExam();
+  });
   $('homeBtn').addEventListener('click', renderHome);
 
   $('resetBtn').addEventListener('click', function () {

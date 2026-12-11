@@ -93,6 +93,12 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--in
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .weight-table td:first-child{color:var(--ink-soft);width:38%}
 .history-table td.score{font-weight:700}
+.history-table .link-btn{
+  font:inherit;font-size:.88rem;font-weight:700;color:var(--teal);
+  background:none;border:0;padding:2px 0;cursor:pointer;
+  text-decoration:underline;text-underline-offset:2px;
+}
+.history-table .link-btn:hover{color:var(--teal-dark)}
 .empty{font-size:.86rem;color:var(--ink-soft);padding:8px 0}
 
 /* ===== exam ===== */
@@ -178,6 +184,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .rev{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
 .rev.wrong{background:var(--red-soft);border-color:#f6d3d0}
 .rev.right{background:#f7fbfa;border-color:#d8ece8}
+.rev-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rev-flag{font-size:.72rem;font-weight:700;color:var(--amber);background:var(--amber-soft);border:1px solid #f0d9b3;border-radius:999px;padding:3px 9px}
 .rev-q{font-size:.9rem;font-weight:600;margin-bottom:8px;white-space:pre-wrap}
 .rev-line{font-size:.84rem;color:var(--ink-soft);margin-top:3px}
 .rev-line b{color:var(--ink);font-weight:600}
@@ -235,5 +243,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .q-nav .btn{flex:1 1 auto;padding:10px 12px;font-size:.86rem}
   .q-nav .btn-accent{margin-left:0}
   .palette{grid-template-columns:repeat(6,1fr)}
+  .hide-sm{display:none}
   .site-footer{padding:14px 0 22px}
 }
