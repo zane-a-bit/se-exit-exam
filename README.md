@@ -7,6 +7,8 @@ A static practice-test website for the Ethiopian BSc Software Engineering exit e
 - No question repeats until the whole bank is used
 - Course mix follows the Ministry of Education blueprint (Table 2)
 - 90 minute timer, flag questions, score review, mobile layout
+- Light and dark theme, with a switch in the header. The first visit follows the
+  theme of your device, and your choice is saved.
 - Scores are saved in the browser cache. No account and no server.
 
 

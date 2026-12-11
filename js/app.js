@@ -520,7 +520,32 @@
     show('result');
   }
 
+  /* ---------- theme ---------- */
+  var THEME_KEY = 'se_exit_exam_theme';
+
+  function themeNow() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  /* Paint the theme and keep the header button in step. */
+  function paintTheme(mode, remember) {
+    document.documentElement.setAttribute('data-theme', mode);
+    var b = $('themeBtn');
+    if (b) {
+      b.textContent = mode === 'dark' ? 'Light' : 'Dark';
+      b.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+      b.setAttribute('aria-label', mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    if (remember) {
+      try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* storage blocked */ }
+    }
+  }
+
   /* ---------- events ---------- */
+  $('themeBtn').addEventListener('click', function () {
+    paintTheme(themeNow() === 'dark' ? 'light' : 'dark', true);
+  });
+
   $('startBtn').addEventListener('click', function () {
     if (state.active && !window.confirm('A test is in progress. Start a new one and drop the old one?')) return;
     buildTest();
@@ -587,6 +612,7 @@
   });
 
   /* ---------- boot ---------- */
+  paintTheme(themeNow(), false);
   if (state.last) { renderResult(state.last); }
   else { renderHome(); }
 })();

@@ -6,6 +6,18 @@
 <title>SE Exit Exam Practice · 2,000 questions</title>
 <meta name="description" content="Practice test for the Ethiopian BSc Software Engineering exit exam. 2,000 questions, 50 per test, weighted by the Ministry of Education test blueprint." />
 <link rel="stylesheet" href="css/styles.css" />
+<script>
+/* Pick the theme before the first paint, so the page does not flash white. */
+(function () {
+  try {
+    var t = localStorage.getItem('se_exit_exam_theme');
+    if (t !== 'dark' && t !== 'light') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) { /* storage blocked: keep the light theme */ }
+})();
+</script>
 </head>
 <body>
 
@@ -18,7 +30,10 @@
         <span>Ethiopia · BSc blueprint · practice tests</span>
       </div>
     </div>
-    <button id="resetBtn" class="btn btn-ghost btn-sm" type="button">Reset progress</button>
+    <div class="header-actions">
+      <button id="themeBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false" aria-label="Switch to dark theme">Dark</button>
+      <button id="resetBtn" class="btn btn-ghost btn-sm" type="button"><span class="lbl-full">Reset progress</span><span class="lbl-short">Reset</span></button>
+    </div>
   </div>
 </header>
 
