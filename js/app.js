@@ -228,7 +228,7 @@
 
     var full = Math.floor(BANK.length / EXAM_SIZE);
     $('poolHint').textContent = fresh >= EXAM_SIZE
-      ? 'You can still get ' + Math.floor(fresh / EXAM_SIZE) + ' full tests with no repeated question.'
+      ? 'You can still get ' + Math.floor(fresh / EXAM_SIZE) + ' full tests of questions you did not get right yet. A missed question comes back in a later test.'
       : (fresh > 0
         ? 'Only ' + fresh + ' fresh questions left. The next test will reuse the oldest questions for the rest.'
         : 'All ' + BANK.length + ' questions are used once. The next test starts a new round with the oldest questions.');
@@ -444,6 +444,16 @@
       timedOut: force === true,
       seconds: Math.round((Date.now() - t.startedAt) / 1000)
     };
+    /* A question you got right stays out of the pool until the whole bank is
+       used. A question you got wrong, or skipped, goes back in, so a later
+       test can ask it again. */
+    var back = {};
+    t.ids.forEach(function (id) {
+      var q = byId[id];
+      if (q && t.picked[id] !== q.a) back[id] = true;
+    });
+    state.seen = state.seen.filter(function (id) { return !back[id]; });
+
     state.tests.push(rec);   /* the whole record, so the answers can be reviewed later */
     state.last = rec;
     state.active = null;
@@ -462,9 +472,16 @@
 
     $('resultEyebrow').textContent = (past ? 'Review · ' : '') + 'Practice test ' + rec.n + ' · ' + fmtDate(rec.at);
     $('resultVerdict').textContent = pct >= 50 ? 'At or above the 50% pass mark' : 'Below the 50% pass mark';
-    var note = pct >= 50
-      ? 'Good. The next test uses questions you have not seen yet, with the same blueprint mix.'
-      : 'Review the answers below, then take another test. It keeps the same blueprint mix and uses fresh questions.';
+    var missed = rec.total - rec.correct;
+    var note;
+    if (!missed) {
+      note = 'You got every question right. The next test uses questions you have not seen yet.';
+    } else {
+      note = (pct >= 50 ? 'Good score. ' : '')
+        + 'The ' + missed + (missed === 1 ? ' question' : ' questions') + ' you missed '
+        + (missed === 1 ? 'is' : 'are') + ' back in the pool, so a later test can ask '
+        + (missed === 1 ? 'it' : 'them') + ' again.';
+    }
     if (rec.timedOut) note = 'Time ran out, so the test was sent as it was. ' + note;
     $('resultNote').textContent = note;
     if (rec.seconds) $('resultEyebrow').textContent += ' · ' + Math.round(rec.seconds / 60) + ' min used';
@@ -499,17 +516,18 @@
       var box = el('div', 'rev ' + (right ? 'right' : 'wrong'));
       /* The course stays on the question, so it still shows the course it came from. */
       var tag = el('div', 'rev-head');
+      tag.appendChild(el('span', 'rev-badge ' + (right ? 'is-ok' : 'is-bad'), right ? 'Right' : 'Wrong'));
       tag.appendChild(el('span', 'chip', COURSE[q.c] ? COURSE[q.c].name : q.c));
       if (rec.flagged && rec.flagged[id]) tag.appendChild(el('span', 'rev-flag', 'Flagged'));
       box.appendChild(tag);
       var head = el('p', 'rev-q', (i + 1) + '. ' + q.q);
       box.appendChild(head);
-      var yours = el('p', 'rev-line');
+      var yours = el('p', 'rev-line' + (right ? '' : ' is-bad'));
       yours.appendChild(document.createTextNode('Your answer: '));
       yours.appendChild(el('b', null, pick == null ? 'not answered' : q.o[pick]));
       box.appendChild(yours);
       if (!right) {
-        var corr = el('p', 'rev-line');
+        var corr = el('p', 'rev-line is-ok');
         corr.appendChild(document.createTextNode('Correct answer: '));
         corr.appendChild(el('b', null, q.o[q.a]));
         box.appendChild(corr);

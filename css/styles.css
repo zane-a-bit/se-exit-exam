@@ -20,9 +20,9 @@
   --amber-solid:#b45309;
   --amber-solid-hover:#8f4207;
   --red:#b42318;
+  --red-solid:#b42318;
   --red-soft:#fdeceb;
   --red-border:#f6d3d0;
-  --right-bg:#f7fbfa;
   --radius:16px;
   --radius-sm:10px;
   --shadow:0 10px 30px rgba(16,28,44,.07);
@@ -51,9 +51,9 @@ html[data-theme="dark"]{
   --amber-solid:#b45309;
   --amber-solid-hover:#c7610e;
   --red:#f39a90;
+  --red-solid:#cf3a2d;
   --red-soft:#331c1a;
   --red-border:#4e2b26;
-  --right-bg:#11231e;
   --shadow:0 10px 30px rgba(0,0,0,.38);
   --sheet-shadow:0 -12px 30px rgba(0,0,0,.5);
 }
@@ -226,14 +226,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .bd-fill{display:block;height:100%;background:var(--teal);border-radius:999px}
 
 .review-list{margin-top:14px;display:flex;flex-direction:column;gap:12px}
-.rev{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
-.rev.wrong{background:var(--red-soft);border-color:var(--red-border)}
-.rev.right{background:var(--right-bg);border-color:var(--teal-border)}
+/* One card per question. The left bar and the badge make a wrong answer stand
+   out at once, without a tint that fights with the text. */
+.rev{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--radius-sm);padding:14px 16px}
+.rev.right{border-left-color:var(--teal-solid)}
+.rev.wrong{border-left-color:var(--red-solid);border-color:var(--line-strong)}
+.rev-badge{font-size:.72rem;font-weight:700;color:#fff;border-radius:999px;padding:3px 10px;letter-spacing:.02em}
+.rev-badge.is-bad{background:var(--red-solid)}
+.rev-badge.is-ok{background:var(--teal-solid)}
 .rev-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .rev-flag{font-size:.72rem;font-weight:700;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-border);border-radius:999px;padding:3px 9px}
 .rev-q{font-size:.9rem;font-weight:600;margin-bottom:8px;white-space:pre-wrap}
 .rev-line{font-size:.84rem;color:var(--ink-soft);margin-top:3px}
 .rev-line b{color:var(--ink);font-weight:600}
+.rev-line.is-bad b{color:var(--red)}
+.rev-line.is-ok b{color:var(--teal)}
 
 /* ===== footer ===== */
 .site-footer{border-top:1px solid var(--line);background:var(--surface);padding:16px 0 26px;color:var(--ink-soft);font-size:.82rem}

@@ -9,6 +9,9 @@ A static practice-test website for the Ethiopian BSc Software Engineering exit e
 - 90 minute timer, flag questions, score review, mobile layout
 - Light and dark theme, with a switch in the header. The first visit follows the
   theme of your device, and your choice is saved.
+- A question you get right stays out of the pool until the bank is used up. A
+  question you get wrong, or skip, goes back into the pool, so a later test can
+  ask it again. The review marks each card Right or Wrong with a coloured bar.
 - Scores are saved in the browser cache. No account and no server.
 
 
